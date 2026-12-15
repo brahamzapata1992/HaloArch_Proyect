@@ -22,8 +22,9 @@ export function AuthProvider({ children }) {
     if (!backend || !user?.id) return undefined
     let alive = true
     async function register() {
-      // Fails harmlessly when the person is already registered.
-      await backend.from('members').insert({ name: (user.name ?? '').slice(0, 100) })
+      // Add the person to the user list the first time only.
+      const { data: known, error: lookup } = await backend.from('members').select('user_id').eq('user_id', user.id).maybeSingle()
+      if (!known && !lookup) await backend.from('members').insert({ name: (user.name ?? '').slice(0, 100) })
       const { data: found, error: failed } = await backend.rpc('my_role')
       if (alive) setAccess({ id: user.id, role: failed ? 'user' : found })
     }

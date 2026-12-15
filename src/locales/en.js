@@ -12,6 +12,7 @@ const en = {
       profile: 'My profile',
       admin: 'Admin',
       signIn: 'Sign in with Google',
+      signInShort: 'Sign in',
       signInAria: 'Sign in with Google',
       signOut: 'Sign out',
       error: 'That did not work. Try again.',

@@ -12,6 +12,7 @@ const es = {
       profile: 'Mi perfil',
       admin: 'Admin',
       signIn: 'Entrar con Google',
+      signInShort: 'Entrar',
       signInAria: 'Iniciar sesión con Google',
       signOut: 'Salir',
       error: 'No se pudo. Inténtalo de nuevo.',

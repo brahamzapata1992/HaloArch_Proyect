@@ -42,6 +42,7 @@ export default function Header() {
 
         <div className="flex items-center gap-2">
           <AccountButton className="hidden whitespace-nowrap lg:flex" />
+          <AccountButton compact className="whitespace-nowrap lg:hidden" />
           <LanguageToggle />
           <a
             href={waHref}
