@@ -1,0 +1,28 @@
+{
+  // AWS Amplify (Gen 3): build settings and backend. See README, "Google sign-in".
+  "name": "halo-arch",
+  "env": { "production": {}, "preview": {} },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  // React Router handles the routes in the browser.
+  "spa_fallback": "/index.html",
+  "backend": {
+    "auth": {
+      "appName": "Halo Arch Co.",
+      "trustedOrigins": ["http://localhost:5173"],
+      // Google is the only sign-in method.
+      "emailAndPassword": { "enabled": false },
+      "socialProviders": {
+        "google": {
+          // OAuth client ID from Google Cloud (public, not a secret).
+          "clientId": "931326474777-bsr2t99o92ac4v0apt5k45dvfsrltbdj.apps.googleusercontent.com",
+          // Never write the secret here; store it with `aws amplifygen3 var set`.
+          "clientSecret": "${env:GOOGLE_CLIENT_SECRET}"
+        }
+      }
+    }
+  }
+}

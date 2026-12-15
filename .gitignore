@@ -3,3 +3,8 @@ dist/
 .vercel/
 .env
 .env.local.claude/settings.local.json
+
+# Amplify
+.amplify/
+amplify.local.json
+.secrets/

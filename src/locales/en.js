@@ -8,6 +8,12 @@ const en = {
     contactAria: 'Contact Halo Arch Co. on WhatsApp',
     toggleNav: 'Toggle navigation',
     language: 'Language',
+    account: {
+      signIn: 'Sign in with Google',
+      signInAria: 'Sign in with Google',
+      signOut: 'Sign out',
+      error: 'That did not work. Try again.',
+    },
     waMsg: "Hi! I'm interested in custom arch covers.",
   },
   footer: {

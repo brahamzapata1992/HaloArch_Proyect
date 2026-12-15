@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from './Icons'
+import AccountButton from './AccountButton'
 import { LanguageToggle, useI18n } from '../i18n'
 
 const WHATSAPP = '14703831727'
@@ -22,14 +23,14 @@ export default function Header() {
       <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
         <Link to="/" className="flex min-w-0 items-center gap-3" onClick={() => setOpen(false)}>
           <img src="/assets/logo-custom.png" alt="Halo Arch Co." className="h-[58px] w-auto object-contain sm:h-[70px]" />
-          <div className="hidden border-l border-blush/35 pl-3 md:block">
+          <div className="hidden border-l border-blush/35 pl-3 md:block lg:hidden xl:block">
             <p className="max-w-[190px] text-[9px] font-medium tracking-[.27em] text-taupe lg:text-[10px]">
               {h.tagline}
             </p>
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-7 text-[12px] font-medium lg:flex">
+        <nav className="hidden items-center gap-5 whitespace-nowrap text-[12px] font-medium lg:flex xl:gap-7">
           {links.map(([label, href]) => (
             href.startsWith('/#') ? (
               <a key={href} href={href} className="transition hover:text-blush">{label}</a>
@@ -40,6 +41,7 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <AccountButton className="hidden whitespace-nowrap lg:flex" />
           <LanguageToggle />
           <a
             href={waHref}
@@ -75,6 +77,7 @@ export default function Header() {
                 <Link key={href} to={href} onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-sm transition hover:bg-blush/10 hover:text-blush">{label}</Link>
               )
             ))}
+            <AccountButton className="flex-wrap px-4 py-3 lg:hidden" />
             <a
               href={waHref}
               target="_blank"

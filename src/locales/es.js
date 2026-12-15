@@ -8,6 +8,12 @@ const es = {
     contactAria: 'Contactar a Halo Arch Co. por WhatsApp',
     toggleNav: 'Abrir o cerrar el menú',
     language: 'Idioma',
+    account: {
+      signIn: 'Entrar con Google',
+      signInAria: 'Iniciar sesión con Google',
+      signOut: 'Salir',
+      error: 'No se pudo. Inténtalo de nuevo.',
+    },
     waMsg: '¡Hola! Me interesan las fundas personalizadas para arcos.',
   },
   footer: {
