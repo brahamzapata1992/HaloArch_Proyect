@@ -3,6 +3,9 @@ import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { Icon } from '../components/Icons'
 import { useI18n } from '../i18n'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../auth'
+import { capture, keepPending, saveDesign } from '../lib/designs'
 import {
   ARCH_META,
   FOOT_H,
@@ -651,7 +654,7 @@ function MissingImagesDialog({ open, missing, onUpload, onContinue, onClose }) {
   )
 }
 
-function PreviewModal({ open, onClose, canvasRef, rendering, missing, balloons, onDownload, onWhatsapp }) {
+function PreviewModal({ open, onClose, canvasRef, rendering, missing, balloons, onDownload, onWhatsapp, onSave, saveState, signedIn }) {
   const { t } = useI18n()
   const pv = t.custom.preview
   useEffect(() => {
@@ -692,12 +695,24 @@ function PreviewModal({ open, onClose, canvasRef, rendering, missing, balloons, 
           {rendering && <p className="absolute text-xs tracking-[.2em] text-ink/50">{pv.rendering}</p>}
         </div>
 
+        {onSave && (
+          <p role="status" className="border-t border-black/5 px-4 pt-2 text-[11px] text-ink/60 sm:px-6">
+            {saveState === 'saved' ? <Link to="/my-designs" className="font-medium text-blushDark underline underline-offset-4">{pv.seeDesigns}</Link>
+              : saveState === 'error' ? pv.saveError : signedIn ? pv.saveHint : pv.saveSignIn}
+          </p>
+        )}
+
         <div className="flex flex-col gap-2 border-t border-black/5 px-4 py-3 sm:flex-row sm:items-center sm:px-6 sm:py-4">
           <p className="flex-1 text-[11px] leading-4 text-ink/50">
             {missing > 0 ? pv.stillEmpty(missing) : pv.ready}
             {balloons && <span className="mt-1 block font-medium text-[#8a5a1f]">{pv.balloonsNote}</span>}
           </p>
           <div className="grid gap-2 sm:flex">
+            {onSave && (
+              <button onClick={onSave} disabled={rendering || saveState === 'saving' || saveState === 'saved'} className="inline-flex items-center justify-center gap-2 rounded-full bg-blush px-6 py-3 text-[11px] font-medium tracking-[.14em] text-white transition hover:bg-blushDark disabled:opacity-60">
+                {saveState === 'saving' ? pv.saving : saveState === 'saved' ? pv.saved : pv.save}
+              </button>
+            )}
             <button onClick={onDownload} disabled={rendering} className="inline-flex items-center justify-center gap-2 rounded-full bg-blushSoft px-6 py-3 text-[11px] font-medium tracking-[.14em] text-taupe transition hover:bg-[#edc4bc] disabled:opacity-50">
               <Icon name="download" className="h-4 w-4" /> {pv.download}
             </button>
@@ -732,6 +747,23 @@ export default function CustomDesign() {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const canvasRef = useRef(null)
   const balloons = useMemo(() => buildBalloons(deco.layout), [deco.layout])
+  const { enabled, user, signInWithGoogle } = useAuth()
+  const [saveState, setSaveState] = useState('') // '' | saving | saved | error
+  // A changed design can be saved again.
+  useEffect(() => { setSaveState('') }, [images, controls, deco, previewOpen])
+
+  async function handleSave() {
+    if (!canvasRef.current) return
+    const image = capture(canvasRef.current)
+    if (!user) {
+      keepPending(image)
+      signInWithGoogle('/my-designs')
+      return
+    }
+    setSaveState('saving')
+    const ok = await saveDesign(image).catch(() => false)
+    setSaveState(ok ? 'saved' : 'error')
+  }
 
   // Free the memory of an uploaded image once it is no longer shown.
   function releaseImage(img) {
@@ -1036,6 +1068,9 @@ export default function CustomDesign() {
         balloons={deco.balloons}
         onDownload={handleDownload}
         onWhatsapp={contactOnWhatsapp}
+        onSave={enabled ? handleSave : null}
+        saveState={saveState}
+        signedIn={Boolean(user)}
       />
     </div>
   )

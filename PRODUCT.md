@@ -32,8 +32,8 @@ The customer sees their own design on the actual 3-arch set, at the frames' real
   - Right: 80 × 180 cm / 31 × 70 in (6 ft)
 - Frames and their stands are gold; the stand color is not a customer choice.
 - Balloons are never included. Any balloon decoration on the site is a visual idea only and must always be labelled as not included.
-- Front-end only (React + Vite + Tailwind); no backend, accounts or online payment. A browser cannot attach the preview to WhatsApp automatically, so the customer downloads it and attaches it manually.
-- Uploaded images stay in the customer's browser; nothing is sent to a server.
+- React + Vite + Tailwind with an AWS Amplify backend (Google sign-in, profiles, saved designs, admin page); no online payment. A browser cannot attach the preview to WhatsApp automatically, so the customer downloads it and attaches it manually.
+- Uploaded images stay in the customer's browser. Only when the customer presses "Save project" is a small capture of the preview stored (3 months, up to 20, visible to the customer and the Halo Arch team).
 - The site is bilingual (English / Spanish): a toggle in the header switches language, the choice is remembered, the browser language sets the default, and `?lang=es` / `?lang=en` links force one. WhatsApp messages and the downloadable preview follow the chosen language. Copy lives in `src/locales/en.js` and `src/locales/es.js`.
 - Undecided / not stated anywhere yet: prices, shipping regions and times, production lead time, fabric material details, return policy. Do not invent these.
 

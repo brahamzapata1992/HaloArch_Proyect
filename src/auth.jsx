@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useSessionStore } from '@aws-amplifygen3/auth-js/react'
 import { backend } from './lib/backend'
+import { takePending } from './lib/designs'
 
 const AuthContext = createContext({ enabled: false, loading: false, user: null, error: false })
 
@@ -38,13 +39,14 @@ export function AuthProvider({ children }) {
     user,
     role,
     error,
-    async signInWithGoogle() {
+    async signInWithGoogle(returnTo) {
       setError(false)
       try {
         const { data, error: failed } = await backend.auth.signIn.social({
           provider: 'google',
-          // Come back to the same page the person was on.
-          callbackURL: `${window.location.origin}${window.location.pathname}`,
+          // Come back to the page asked for, or the one the person was on.
+          // Buttons pass their click event here, so only a text counts as a page.
+          callbackURL: `${window.location.origin}${typeof returnTo === 'string' ? returnTo : window.location.pathname}`,
         })
         if (failed || !data?.url) setError(true)
         else window.location.assign(data.url)
@@ -56,7 +58,10 @@ export function AuthProvider({ children }) {
       setError(false)
       try {
         const { error: failed } = await backend.auth.signOut()
-        if (failed) setError(true)
+        if (failed) return setError(true)
+        // Start clean: a full reload drops the photos, designs and forms on screen.
+        takePending()
+        window.location.assign('/')
       } catch {
         setError(true)
       }

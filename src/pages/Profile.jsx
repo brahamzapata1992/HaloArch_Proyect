@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { useAuth } from '../auth'
@@ -131,6 +132,7 @@ export default function Profile() {
       <main className="mx-auto min-h-[60vh] max-w-2xl px-4 py-10 sm:px-6">
         <h1 className="font-display text-4xl">{p.title}</h1>
         <p className="mt-2 text-sm text-ink/60">{p.intro}</p>
+        {enabled && user && <Link to="/my-designs" className="mt-3 inline-block rounded-full border border-blush/50 bg-white px-4 py-2 text-[12px] font-medium">{t.designs.title} →</Link>}
         {!enabled && <p className="mt-6 text-sm">{p.unavailable}</p>}
         {enabled && loading && <p className="mt-6 text-sm text-ink/55">{p.loading}</p>}
         {enabled && !loading && !user && (

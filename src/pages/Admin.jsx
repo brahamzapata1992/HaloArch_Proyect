@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
+import DesignGrid from '../components/DesignGrid'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { backend } from '../lib/backend'
@@ -10,12 +11,48 @@ async function loadUsers() {
     backend.from('members').select('user_id,email,name,created_at').order('created_at', { ascending: false }),
     backend.from('profiles').select('owner_id,full_name,phone,home_type,street,unit,city,state,zip'),
     backend.from('admins').select('user_id'),
+    // Only the owner of each one here: images are loaded when asked for.
+    backend.from('designs').select('owner_id'),
   ])
   if (results.some((r) => r.error)) throw new Error('load failed')
-  const [members, profiles, admins] = results.map((r) => r.data)
+  const [members, profiles, admins, designs] = results.map((r) => r.data)
   const byId = new Map(profiles.map((p) => [p.owner_id, p]))
   const adminIds = new Set(admins.map((a) => a.user_id))
-  return members.map((m) => ({ ...m, profile: byId.get(m.user_id), isAdmin: adminIds.has(m.user_id) }))
+  return members.map((m) => ({
+    ...m,
+    profile: byId.get(m.user_id),
+    isAdmin: adminIds.has(m.user_id),
+    designCount: designs.filter((d) => d.owner_id === m.user_id).length,
+  }))
+}
+
+function UserDesigns({ userId, count }) {
+  const { t } = useI18n()
+  const a = t.admin
+  const [open, setOpen] = useState(false)
+  const [designs, setDesigns] = useState(null)
+  const [failed, setFailed] = useState(false)
+
+  async function toggle() {
+    setOpen((v) => !v)
+    if (designs) return
+    setFailed(false)
+    const { data, error } = await backend.from('designs').select('id,image,created_at').eq('owner_id', userId).order('created_at', { ascending: false }).limit(20)
+    if (error) setFailed(true)
+    else setDesigns(data)
+  }
+
+  if (!count) return <p className="mt-2 text-[12px] text-ink/45">{a.noDesigns}</p>
+  return (
+    <div className="mt-3">
+      <button type="button" onClick={toggle} aria-expanded={open} className="rounded-full border border-blush/50 px-4 py-2 text-[12px] font-medium">
+        {open ? a.hideDesigns : a.showDesigns} ({count})
+      </button>
+      {open && failed && <p role="alert" className="mt-2 text-red-600">{t.designs.error}</p>}
+      {open && !failed && !designs && <p className="mt-2 text-ink/55">{a.loading}</p>}
+      {open && designs && <DesignGrid designs={designs} />}
+    </div>
+  )
 }
 
 function Users({ me, isOwner }) {
@@ -87,6 +124,7 @@ function Users({ me, isOwner }) {
                   {p.phone} · {p.street}{p.unit ? `, ${p.unit}` : ''}, {p.city}, {p.state} {p.zip}
                 </p>
               ) : <p className="mt-2 text-ink/45">{a.noProfile}</p>}
+              <UserDesigns userId={user.user_id} count={user.designCount} />
             </li>
           )
         })}
