@@ -45,6 +45,8 @@ const en = {
     alt: 'Saved arch design',
   },
   admin: {
+    deleteUser: 'Delete user',
+    confirmDelete: 'Delete {email}? Their account, profile and designs are erased. This cannot be undone.',
     noDesigns: 'No saved designs.',
     showDesigns: 'Show designs',
     hideDesigns: 'Hide designs',

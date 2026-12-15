@@ -45,6 +45,8 @@ const es = {
     alt: 'Diseño de arcos guardado',
   },
   admin: {
+    deleteUser: 'Eliminar usuario',
+    confirmDelete: '¿Eliminar a {email}? Se borran su cuenta, su perfil y sus diseños. No se puede deshacer.',
     noDesigns: 'Sin diseños guardados.',
     showDesigns: 'Ver diseños',
     hideDesigns: 'Ocultar diseños',

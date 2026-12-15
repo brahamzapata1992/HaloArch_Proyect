@@ -4,8 +4,9 @@
   "env": { "production": {}, "preview": {} },
   "deploy": {
     "install": "npm ci",
-    "build": "npm run build",
-    "output_directory": "dist"
+    // Builds the site, then packages it with the small server in server/ (served under /api).
+    "build": "npx adapter-nodejs build --entrypoint server/index.mjs --route /api --static-dir dist",
+    "output_directory": ".amplify"
   },
   // React Router handles the routes in the browser.
   "spa_fallback": "/index.html",

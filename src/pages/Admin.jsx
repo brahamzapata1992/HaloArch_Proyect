@@ -69,6 +69,25 @@ function Users({ me, isOwner }) {
   }, [])
   useEffect(() => { refresh() }, [refresh])
 
+  async function remove(user) {
+    if (!window.confirm(a.confirmDelete.replace('{email}', user.email))) return
+    setBusy(user.user_id)
+    setActionFailed(false)
+    try {
+      const { data } = await backend.auth.token()
+      const res = await fetch('/api/delete-user', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${data.token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ userId: user.user_id }),
+      })
+      if (!res.ok) setActionFailed(true)
+    } catch {
+      setActionFailed(true)
+    }
+    await refresh()
+    setBusy(null)
+  }
+
   async function toggle(user) {
     const question = user.isAdmin ? a.confirmRemove : a.confirmMake
     if (!window.confirm(question.replace('{email}', user.email))) return
@@ -114,9 +133,14 @@ function Users({ me, isOwner }) {
                   <p className="text-[12px] text-ink/45">{a.since} {new Date(user.created_at).toLocaleDateString(lang)}</p>
                 </div>
                 {isOwner && !owner && (
-                  <button type="button" disabled={busy !== null} onClick={() => toggle(user)} className="rounded-full border border-black/10 px-4 py-2 text-[12px] transition hover:border-blush disabled:opacity-50">
-                    {user.isAdmin ? a.removeAdmin : a.makeAdmin}
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={busy !== null} onClick={() => toggle(user)} className="rounded-full border border-black/10 px-4 py-2 text-[12px] transition hover:border-blush disabled:opacity-50">
+                      {user.isAdmin ? a.removeAdmin : a.makeAdmin}
+                    </button>
+                    <button type="button" disabled={busy !== null} onClick={() => remove(user)} className="rounded-full border border-red-300 px-4 py-2 text-[12px] text-red-600 transition hover:bg-red-50 disabled:opacity-50">
+                      {a.deleteUser}
+                    </button>
+                  </div>
                 )}
               </div>
               {p ? (
