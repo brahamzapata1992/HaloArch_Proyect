@@ -4,7 +4,7 @@ import { useI18n } from '../i18n'
 
 // Renders nothing when the site is built without a backend.
 export default function AccountButton({ className = '' }) {
-  const { enabled, loading, user, error, signInWithGoogle, signOut } = useAuth()
+  const { enabled, loading, user, role, error, signInWithGoogle, signOut } = useAuth()
   const { t } = useI18n()
   const a = t.header.account
   if (!enabled || loading) return null
@@ -21,6 +21,9 @@ export default function AccountButton({ className = '' }) {
             {user.image && <img src={user.image} alt="" referrerPolicy="no-referrer" className="h-8 w-8 rounded-full" />}
             <span className="max-w-[110px] truncate text-[12px] font-medium underline underline-offset-4">{firstName || user.email}</span>
           </Link>
+          {(role === 'owner' || role === 'admin') && (
+            <Link to="/admin" className="text-[12px] font-medium text-blush transition hover:text-blushDark">{a.admin}</Link>
+          )}
           <button type="button" onClick={signOut} className={button}>{a.signOut}</button>
         </>
       ) : (

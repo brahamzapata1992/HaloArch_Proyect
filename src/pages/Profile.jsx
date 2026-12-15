@@ -33,6 +33,8 @@ function ProfileForm({ user }) {
     backend
       .from('profiles')
       .select(Object.keys(EMPTY_PROFILE).join(','))
+      // Administrators can read every profile, so ask for this one.
+      .eq('owner_id', user.id)
       .maybeSingle()
       .then(({ data, error }) => {
         if (!alive) return

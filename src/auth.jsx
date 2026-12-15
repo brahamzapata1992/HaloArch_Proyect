@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useSessionStore } from '@aws-amplifygen3/auth-js/react'
 import { backend } from './lib/backend'
 
@@ -14,11 +14,28 @@ export function AuthProvider({ children }) {
   const [error, setError] = useState(false)
   const user = data?.user ?? null
   const loading = isPending
+  // Only decides what the page shows. The database checks the permission on every request.
+  const [access, setAccess] = useState({ id: null, role: null })
+  const role = user && access.id === user.id ? access.role : null
+
+  useEffect(() => {
+    if (!backend || !user?.id) return undefined
+    let alive = true
+    async function register() {
+      // Fails harmlessly when the person is already registered.
+      await backend.from('members').insert({ name: (user.name ?? '').slice(0, 100) })
+      const { data: found, error: failed } = await backend.rpc('my_role')
+      if (alive) setAccess({ id: user.id, role: failed ? 'user' : found })
+    }
+    register().catch(() => alive && setAccess({ id: user.id, role: 'user' }))
+    return () => { alive = false }
+  }, [user?.id])
 
   const value = useMemo(() => ({
     enabled: Boolean(backend),
     loading,
     user,
+    role,
     error,
     async signInWithGoogle() {
       setError(false)
@@ -43,7 +60,7 @@ export function AuthProvider({ children }) {
         setError(true)
       }
     },
-  }), [loading, user, error])
+  }), [loading, user, role, error])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
