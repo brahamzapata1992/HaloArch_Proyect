@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 
@@ -16,8 +17,10 @@ export default function AccountButton({ className = '' }) {
       {error && <span role="alert" className="text-[11px] text-taupe">{a.error}</span>}
       {user ? (
         <>
-          {user.image && <img src={user.image} alt="" referrerPolicy="no-referrer" className="h-8 w-8 rounded-full" />}
-          <span className="max-w-[110px] truncate text-[12px] font-medium" title={user.email}>{firstName || user.email}</span>
+          <Link to="/profile" title={a.profile} className="flex items-center gap-2 transition hover:text-blush">
+            {user.image && <img src={user.image} alt="" referrerPolicy="no-referrer" className="h-8 w-8 rounded-full" />}
+            <span className="max-w-[110px] truncate text-[12px] font-medium underline underline-offset-4">{firstName || user.email}</span>
+          </Link>
           <button type="button" onClick={signOut} className={button}>{a.signOut}</button>
         </>
       ) : (

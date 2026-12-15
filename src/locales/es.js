@@ -9,12 +9,24 @@ const es = {
     toggleNav: 'Abrir o cerrar el menú',
     language: 'Idioma',
     account: {
+      profile: 'Mi perfil',
       signIn: 'Entrar con Google',
       signInAria: 'Iniciar sesión con Google',
       signOut: 'Salir',
       error: 'No se pudo. Inténtalo de nuevo.',
     },
     waMsg: '¡Hola! Me interesan las fundas personalizadas para arcos.',
+  },
+  profile: {
+    title: 'Mi perfil', intro: 'Tus datos para contactarte y enviarte el pedido. Solo tú y el equipo de Halo Arch pueden verlos.',
+    fullName: 'Nombre completo', phone: 'Teléfono (EE. UU.)', homeType: 'Tipo de vivienda', house: 'Casa', apartment: 'Apartamento',
+    street: 'Dirección (número y calle)', unit: 'Número de apartamento', unitOptional: 'Unidad (opcional)', city: 'Ciudad', state: 'Estado', zip: 'Código postal',
+    save: 'GUARDAR', saving: 'GUARDANDO…', saved: 'Datos guardados.', saveError: 'No se pudo guardar. Inténtalo de nuevo.',
+    loading: 'Cargando…', loadError: 'No pudimos cargar tus datos.', retry: 'Reintentar', unavailable: 'Las cuentas no están disponibles en esta versión del sitio.',
+    errors: {
+      full_name: 'Escribe tu nombre.', phone: 'Escribe los 10 dígitos.', street: 'Escribe tu dirección.', unit: 'Falta el número de apartamento.',
+      city: 'Escribe la ciudad.', state: 'Elige el estado.', zip: 'Usa 5 dígitos (o 5+4).',
+    },
   },
   footer: {
     tagline: 'DECORACIÓN PARA MOMENTOS HERMOSOS',

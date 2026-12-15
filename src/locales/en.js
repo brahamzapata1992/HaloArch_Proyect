@@ -9,12 +9,24 @@ const en = {
     toggleNav: 'Toggle navigation',
     language: 'Language',
     account: {
+      profile: 'My profile',
       signIn: 'Sign in with Google',
       signInAria: 'Sign in with Google',
       signOut: 'Sign out',
       error: 'That did not work. Try again.',
     },
     waMsg: "Hi! I'm interested in custom arch covers.",
+  },
+  profile: {
+    title: 'My profile', intro: 'Your contact and shipping details. Only you and the Halo Arch team can see them.',
+    fullName: 'Full name', phone: 'Phone (US)', homeType: 'Home type', house: 'House', apartment: 'Apartment',
+    street: 'Street address', unit: 'Apartment number', unitOptional: 'Unit (optional)', city: 'City', state: 'State', zip: 'ZIP code',
+    save: 'SAVE', saving: 'SAVING…', saved: 'Details saved.', saveError: 'Could not save. Try again.',
+    loading: 'Loading…', loadError: 'We could not load your details.', retry: 'Try again', unavailable: 'Accounts are not available in this version of the site.',
+    errors: {
+      full_name: 'Enter your name.', phone: 'Enter all 10 digits.', street: 'Enter your street address.', unit: 'Apartment number is missing.',
+      city: 'Enter the city.', state: 'Choose the state.', zip: 'Use 5 digits (or 5+4).',
+    },
   },
   footer: {
     tagline: 'DECOR FOR BEAUTIFUL MOMENTS',
