@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { Icon } from '../components/Icons'
@@ -6,6 +6,7 @@ import { useI18n } from '../i18n'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { capture, keepPending, saveDesign } from '../lib/designs'
+import SavedDialog from '../components/SavedDialog'
 import {
   ARCH_META,
   FOOT_H,
@@ -752,6 +753,9 @@ export default function CustomDesign() {
   // A changed design can be saved again.
   useEffect(() => { setSaveState('') }, [images, controls, deco, previewOpen])
 
+  const [savedImage, setSavedImage] = useState(null)
+  const closeSaved = useCallback(() => setSavedImage(null), [])
+
   async function handleSave() {
     if (!canvasRef.current) return
     const image = capture(canvasRef.current)
@@ -763,6 +767,7 @@ export default function CustomDesign() {
     setSaveState('saving')
     const ok = await saveDesign(image).catch(() => false)
     setSaveState(ok ? 'saved' : 'error')
+    if (ok) setSavedImage(image)
   }
 
   // Free the memory of an uploaded image once it is no longer shown.
@@ -1052,6 +1057,7 @@ export default function CustomDesign() {
       </main>
 
       <Footer />
+      <SavedDialog image={savedImage} onClose={closeSaved} showLink />
       <MissingImagesDialog
         open={confirmOpen}
         missing={ARCH_META.filter((_, i) => !images[i])}

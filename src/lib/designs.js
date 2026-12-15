@@ -44,3 +44,35 @@ export function expiresOn(createdAt) {
   date.setMonth(date.getMonth() + 3)
   return date
 }
+
+const WHATSAPP = '14703831727'
+export const FILE_NAME = 'halo-arch-design.jpg'
+
+// A web page can't attach a file to a chosen WhatsApp chat: the image is
+// downloaded, then the business chat opens so the person can attach it.
+export function sendByWhatsapp(image, message) {
+  const link = document.createElement('a')
+  link.href = image
+  link.download = FILE_NAME
+  link.click()
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer')
+}
+
+function toFile(image) {
+  const bytes = Uint8Array.from(atob(image.split(',')[1]), (c) => c.charCodeAt(0))
+  return new File([bytes], FILE_NAME, { type: 'image/jpeg' })
+}
+
+// The device's share menu, which attaches the image itself. Not every browser has it.
+export function canShareImage(image) {
+  try {
+    return Boolean(navigator.canShare?.({ files: [toFile(image)] }))
+  } catch {
+    return false
+  }
+}
+
+export function shareImage(image, text) {
+  // Closing the share menu rejects the promise; that is not an error.
+  navigator.share({ files: [toFile(image)], text }).catch(() => {})
+}

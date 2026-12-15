@@ -20,6 +20,11 @@ const es = {
     waMsg: '¡Hola! Me interesan las fundas personalizadas para arcos.',
   },
   designs: {
+    savedTitle: '¡Proyecto guardado!',
+    shareImage: 'Compartir imagen',
+    dialogHint: 'Con WhatsApp: la imagen se descarga y se abre el chat de Halo Arch para que la adjuntes.',
+    see: 'Ver mis diseños',
+    close: 'Cerrar',
     saving: 'Guardando tu proyecto…',
     saved: 'Proyecto guardado.',
     saveError: 'No se pudo guardar tu proyecto.',

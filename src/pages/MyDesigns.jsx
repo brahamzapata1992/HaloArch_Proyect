@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import DesignGrid from '../components/DesignGrid'
+import SavedDialog from '../components/SavedDialog'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { backend } from '../lib/backend'
@@ -28,12 +29,14 @@ function List({ user }) {
   useEffect(() => { load() }, [load])
 
   // A capture made before signing in is saved on arrival.
+  const [savedImage, setSavedImage] = useState(null)
+  const closeSaved = useCallback(() => setSavedImage(null), [])
   const [arrived, setArrived] = useState({ state: '', image: null })
   const store = useCallback(async (image) => {
     setArrived({ state: 'saving', image })
     const ok = await saveDesign(image).catch(() => false)
     setArrived({ state: ok ? 'saved' : 'error', image })
-    if (ok) load()
+    if (ok) { setSavedImage(image); load() }
   }, [load])
   useEffect(() => {
     const image = takePending()
@@ -59,6 +62,7 @@ function List({ user }) {
   return (
     <>
       {notice}
+      <SavedDialog image={savedImage} onClose={closeSaved} />
       {designs.length ? <DesignGrid designs={designs} share /> : !arrived.state && (
         <p className="mt-6 text-sm">
           {d.empty} <Link to="/custom-design" className="text-blush underline underline-offset-4">{d.create}</Link>

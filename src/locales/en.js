@@ -20,6 +20,11 @@ const en = {
     waMsg: "Hi! I'm interested in custom arch covers.",
   },
   designs: {
+    savedTitle: 'Project saved!',
+    shareImage: 'Share image',
+    dialogHint: 'With WhatsApp: the image downloads and the Halo Arch chat opens so you can attach it.',
+    see: 'See my designs',
+    close: 'Close',
     saving: 'Saving your project…',
     saved: 'Project saved.',
     saveError: 'Your project could not be saved.',
