@@ -38,12 +38,12 @@ function LayerControl({ h, layer, onPick }) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => onPick(i)}
-                className={`group flex w-full flex-col items-start gap-2 rounded-2xl border px-3 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blushDark focus-visible:ring-offset-2 ${
+                className={`group flex h-full w-full flex-col items-start gap-2 rounded-2xl border px-3 py-3 sm:flex-row sm:items-center sm:py-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blushDark focus-visible:ring-offset-2 ${
                   on ? 'border-ink bg-ink text-white' : 'border-ink/10 bg-white/70 text-ink hover:border-ink/30'
                 }`}
               >
                 <span
-                  className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold ${
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
                     on ? 'bg-white text-ink' : done ? 'bg-blushDark text-white' : 'bg-ink/[.07] text-ink/70'
                   }`}
                 >
@@ -55,7 +55,7 @@ function LayerControl({ h, layer, onPick }) {
           )
         })}
       </ol>
-      <p aria-live="polite" className="mt-3 min-h-[40px] text-[14px] leading-5 text-ink/70">{h.layers[layer].caption}</p>
+      <p aria-live="polite" className="mt-2 min-h-[20px] text-[14px] leading-5 text-ink/70">{h.layers[layer].caption}</p>
     </div>
   )
 }
@@ -138,15 +138,17 @@ export default function Home() {
         {/* ---------------- The set comes together */}
         <section ref={heroRef} id="categories" className="relative scroll-mt-24 bg-[#fbf1ec] lg:h-[250vh]">
           <div className="mx-auto grid max-w-[1400px] gap-8 px-4 pb-12 pt-8 sm:px-6 lg:sticky lg:top-[91px] lg:h-[calc(100svh-91px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12 lg:px-10 lg:py-6">
-            <div className="order-2 lg:order-1">
-              <h1 className="font-display text-[52px] font-medium leading-[.9] tracking-[-.02em] sm:text-[68px] xl:text-[84px]">
+            <div>
+              <h1 className="font-display text-[52px] font-medium leading-[.9] tracking-[-.02em] sm:text-[68px] lg:text-[min(84px,8.6svh)]">
                 {h.heroTitle.map((line) => (
                   <span key={line} className="block">{line}</span>
                 ))}
               </h1>
-              <p className="mt-5 max-w-[30rem] text-[16px] leading-7 text-ink/70">{h.heroCopy}</p>
+              <p className="mt-4 max-w-[32rem] text-[15px] leading-6 text-ink/70">{h.heroCopy}</p>
+              <p className="mt-3 font-display text-[24px] leading-tight text-taupe">{h.promise}</p>
+              <p className="mt-3 rounded-2xl bg-white/80 px-4 py-3 text-[14px] font-semibold leading-6">{h.priceLine}</p>
 
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                 <Link
                   to="/custom-design"
                   className="inline-flex items-center justify-center gap-2 rounded-full bg-blushDark px-7 py-4 text-[12px] font-semibold tracking-[.14em] text-white shadow-[0_10px_24px_rgba(185,120,111,.35)] transition hover:-translate-y-0.5 hover:bg-taupe focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
@@ -163,17 +165,17 @@ export default function Home() {
                 </a>
               </div>
 
-              <div className="mt-8">
-                <LayerControl h={h} layer={layer} onPick={pickLayer} />
-              </div>
             </div>
 
-            <div className="order-1 lg:order-2">
-              <figure className="mx-auto w-full lg:max-w-[calc((100svh-91px-200px)*1.336)]">
-                <HomeSet theme={theme} layer={layer} labels={{ ft: t.custom.ft, notIncluded: h.notIncluded }} />
+            <div>
+              <figure className="mx-auto w-full lg:max-w-[calc((100svh-91px-300px)*1.336)]">
+                <HomeSet theme={theme} layer={layer} labels={{ ft: t.custom.ft, notIncluded: h.notIncluded, loading: t.profile.loading }} />
                 <figcaption className="sr-only">{h.setLabel(themeTitle)}</figcaption>
               </figure>
-              <div className="mx-auto mt-4 w-full lg:max-w-[calc((100svh-91px-200px)*1.336)]">
+              <div className="mx-auto mt-4 w-full lg:max-w-[640px]">
+                <div className="mb-3">
+                  <LayerControl h={h} layer={layer} onPick={pickLayer} />
+                </div>
                 <ThemeChips h={h} theme={theme} onPick={setTheme} />
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <p className="text-[14px] text-ink/65">{h.categories[theme].copy}</p>
@@ -193,6 +195,23 @@ export default function Home() {
                 </p>
               )}
             </div>
+          </div>
+        </section>
+
+        {/* ---------------- Prices */}
+        <section id="prices" className="scroll-mt-24 border-t border-ink/5 bg-white">
+          <div className="mx-auto max-w-[900px] px-5 py-14 sm:px-6">
+            <h2 className="text-center font-display text-[40px] font-medium leading-none sm:text-[52px]">{h.pricesTitle}</h2>
+            <div className="mt-8 grid gap-5 sm:grid-cols-2">
+              {h.prices.map(([title, price, copy]) => (
+                <div key={title} className="rounded-[24px] border border-blush/30 bg-cream p-6 text-center">
+                  <h3 className="text-[15px] font-semibold uppercase tracking-[.1em]">{title}</h3>
+                  <p className="mt-3 font-display text-[64px] leading-none text-blushDark">{price}</p>
+                  <p className="mt-3 text-[14px] leading-6 text-ink/65">{copy}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-5 text-center text-[13px] font-semibold text-[#8a5a1f]">{h.balloonsNotSold}</p>
           </div>
         </section>
 
@@ -230,6 +249,21 @@ export default function Home() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        {/* ---------------- Questions */}
+        <section id="faq" className="scroll-mt-24 border-t border-ink/5 bg-white">
+          <div className="mx-auto max-w-[800px] px-5 py-14 sm:px-6">
+            <h2 className="font-display text-[40px] font-medium leading-none sm:text-[52px]">{h.faqTitle}</h2>
+            <div className="mt-6 divide-y divide-ink/10 border-y border-ink/10">
+              {h.faq.map(([question, answer]) => (
+                <details key={question} className="group py-4">
+                  <summary className="cursor-pointer text-[16px] font-semibold">{question}</summary>
+                  <p className="mt-2 text-[15px] leading-6 text-ink/65">{answer}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 

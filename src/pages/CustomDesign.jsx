@@ -122,8 +122,8 @@ function StageArch({ meta, image, control, active, onSelect, onMove, onFile }) {
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-b from-[#f9e2dc] to-[#efc9c1] p-2 text-center">
           <Icon name="upload" className="h-[clamp(14px,2vw,24px)] w-[clamp(14px,2vw,24px)] text-[#8e6256]/60" />
-          <span className="font-display text-[clamp(14px,2vw,28px)] leading-none text-[#8e6256]/75">{label}</span>
-          <span className="hidden text-[10px] tracking-[.12em] text-[#8e6256]/55 sm:block">{t.custom.clickOrDrop}</span>
+          <span className="font-display text-[clamp(11px,1.4vw,22px)] leading-none text-[#8e6256]/75">{label}</span>
+          <span className="hidden text-[9px] tracking-[.06em] text-[#8e6256]/55 xl:block">{t.custom.clickOrDrop}</span>
         </div>
       )}
       {/* fabric hem */}
@@ -277,16 +277,14 @@ function DecorPanel({ deco, setDeco }) {
 
   function toggleColor(hex) {
     setWarn('')
-    setDeco((d) => {
-      if (d.colors.includes(hex)) {
-        if (d.colors.length === 1) return d
-        return { ...d, colors: d.colors.filter((c) => c !== hex) }
-      }
-      if (d.colors.length >= MAX_COLORS) {
-        setWarn(d.tooMany(MAX_COLORS))
-        return d
-      }
-      return { ...d, colors: [...d.colors, hex] }
+    if (!deco.colors.includes(hex) && deco.colors.length >= MAX_COLORS) {
+      setWarn(d.tooMany(MAX_COLORS))
+      return
+    }
+    setDeco((prev) => {
+      if (!prev.colors.includes(hex)) return { ...prev, colors: [...prev.colors, hex] }
+      if (prev.colors.length === 1) return prev
+      return { ...prev, colors: prev.colors.filter((c) => c !== hex) }
     })
   }
 
@@ -305,6 +303,7 @@ function DecorPanel({ deco, setDeco }) {
         {deco.balloons && (
           <Segmented options={LAYOUTS} labels={d.layouts} value={deco.layout} onChange={(v) => setDeco((d) => ({ ...d, layout: v }))} />
         )}
+        <span className="rounded-full bg-[#fff4e5] px-3 py-1 text-[11px] font-semibold text-[#8a5a1f]">{d.notSold}</span>
         {!deco.balloons && (
           <span className="text-[11px] text-ink/45">{d.offHint}</span>
         )}
@@ -354,7 +353,7 @@ function DecorPanel({ deco, setDeco }) {
               />
             </label>
           </div>
-          {warn && <p className="mt-2 text-[11px] text-taupe">{warn}</p>}
+          {warn && <p role="alert" className="mt-2 rounded-xl bg-blush/10 px-3 py-2 text-[12px] font-medium text-taupe">{warn}</p>}
           <p className="mt-3 flex items-start gap-2 rounded-xl bg-[#fff4e5] px-3 py-2 text-[11px] leading-4 text-[#8a5a1f]">
             <span className="mt-px font-semibold">{d.notePrefix}</span>
             <span>{d.noteBefore} <strong className="font-semibold">{d.noteStrong}</strong> {d.noteAfter}</span>
@@ -809,7 +808,19 @@ export default function CustomDesign() {
     setControls((prev) => prev.map((c, i) => (i === index ? { ...c, ...patch } : c)))
   }
 
+  async function useSamples() {
+    const loaded = await Promise.all(ARCH_META.map(async (meta, i) => {
+      if (images[i]) return images[i]
+      const src = `/assets/sample-${meta.key}.jpg`
+      const img = await loadImage(src)
+      return { src, width: img.naturalWidth, height: img.naturalHeight, name: c.sampleName }
+    })).catch(() => null)
+    if (loaded) setImages(loaded)
+    else setNotice('errOpen')
+  }
+
   function reset() {
+    if (images.some(Boolean) && !window.confirm(c.confirmReset)) return
     images.forEach(releaseImage)
     setImages([null, null, null])
     setControls([DEFAULT_CONTROLS(), DEFAULT_CONTROLS(), DEFAULT_CONTROLS()])
@@ -876,6 +887,17 @@ export default function CustomDesign() {
             <p className="max-w-[440px] text-[13px] leading-6 text-ink/60 lg:text-right">
               {c.intro}
             </p>
+          </div>
+
+          <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-white px-4 py-3 shadow-soft">
+            <p className="text-[15px] font-semibold">{c.price}</p>
+            <p className="text-[12px] text-ink/55">{c.priceNote}</p>
+            {enabled && !user && (
+              <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
+                <span className="text-[12px] text-ink/60">{c.signInWhy}</span>
+                <button type="button" onClick={() => signInWithGoogle()} className="rounded-full border border-black/10 bg-white px-4 py-2 text-[12px] font-medium shadow-sm transition hover:border-blush">{t.header.account.signInAria}</button>
+              </div>
+            )}
           </div>
 
           <div className="grid items-start gap-6 lg:grid-cols-[380px_minmax(0,1fr)] xl:grid-cols-[410px_minmax(0,1fr)]">
@@ -968,6 +990,12 @@ export default function CustomDesign() {
             <div className="order-2 space-y-4 lg:order-1">
               <div className="rounded-[24px] bg-white/85 p-4 shadow-soft sm:p-5">
                 <StepTitle n="1" title={c.step1} hint={c.step1Hint(MAX_FILE_MB)} />
+                <p className="mt-2 text-[11px] leading-4 text-ink/55">{c.sizeHint}</p>
+                {filled < 3 && (
+                  <button type="button" onClick={useSamples} className="mt-3 w-full rounded-full border border-blush/50 bg-white px-4 py-2.5 text-[12px] font-medium text-taupe transition hover:bg-blush/10">
+                    {c.trySamples}
+                  </button>
+                )}
                 <div className="mt-4 space-y-2">
                   {ARCH_META.map((meta, i) => (
                     <UploadCard

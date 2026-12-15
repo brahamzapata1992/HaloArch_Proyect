@@ -1,7 +1,11 @@
-// The only server code: deleting a user's account needs more than the browser may do.
-// Amplify serves it under /api and the site itself from dist/.
+// The only server code. It deletes user accounts, which needs more than the browser may do,
+// and answers the app's page addresses. Everything else is served from dist/.
 import { createServer } from 'node:http'
 import { createServerAdmin } from '@aws-amplifygen3/auth-js/server'
+import page from './page.generated.mjs'
+
+// Keep in step with the routes in src/App.jsx and the build command in amplify.jsonc.
+const PAGES = ['/custom-design', '/profile', '/my-designs', '/admin']
 
 const backendUrl = process.env.AMPLIFY_BACKEND_URL
 const key = process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY
@@ -51,7 +55,12 @@ const server = createServer(async (req, res) => {
     res.end(JSON.stringify({ ok: status === 200 }))
   }
   try {
-    if (req.method !== 'POST' || req.url.split('?')[0] !== '/api/delete-user') return reply(404)
+    const path = req.url.split('?')[0].replace(/\/$/, '')
+    if ((req.method === 'GET' || req.method === 'HEAD') && PAGES.includes(path)) {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' })
+      return res.end(page)
+    }
+    if (req.method !== 'POST' || path !== '/api/delete-user') return reply(404)
     const { userId } = await readJson(req)
     // Signed with the app's own AWS role: no password or secret key is stored.
     const admin = createServerAdmin({ baseUrl: `${backendUrl}/auth`, region: process.env.AWS_REGION || 'us-east-1' })

@@ -101,12 +101,21 @@ function FrameLayer() {
 const COVER_DELAY = [140, 0, 280]
 
 export default function HomeSet({ theme, layer, labels }) {
-  const [visited, setVisited] = useState([theme])
+  // All the artwork is fetched up front, so changing theme never shows an empty arch.
+  const [loaded, setLoaded] = useState({})
   useEffect(() => {
-    setVisited((v) => (v.includes(theme) ? v : [...v, theme]))
-  }, [theme])
+    THEMES.forEach((t) => {
+      const img = new Image()
+      img.onload = img.onerror = () => setLoaded((l) => ({ ...l, [t.key]: true }))
+      img.src = t.scene
+    })
+  }, [])
+  const [shown, setShown] = useState(theme)
+  useEffect(() => {
+    if (loaded[theme]) setShown(theme)
+  }, [theme, loaded])
   const balloons = useMemo(() => buildBalloons('full'), [])
-  const active = THEMES.find((t) => t.key === theme) || THEMES[0]
+  const active = THEMES.find((t) => t.key === shown) || THEMES[0]
 
   return (
     <div
@@ -121,7 +130,7 @@ export default function HomeSet({ theme, layer, labels }) {
       <FrameLayer />
 
       {ARCHES.map((meta, i) => {
-        const on = layer >= 1 || i === 1
+        const on = layer >= 1
         return (
           <div
             key={meta.key}
@@ -145,8 +154,8 @@ export default function HomeSet({ theme, layer, labels }) {
                 transitionDelay: on ? `${COVER_DELAY[i]}ms` : '0ms',
               }}
             >
-              {visited.map((key) => {
-                const t = THEMES.find((x) => x.key === key)
+              {THEMES.filter((t) => loaded[t.key]).map((t) => {
+                const key = t.key
                 return (
                   <img
                     key={key}
@@ -163,6 +172,10 @@ export default function HomeSet({ theme, layer, labels }) {
           </div>
         )
       })}
+
+      {!loaded[theme] && (
+        <span role="status" aria-label={labels.loading} className="absolute left-3 top-3 z-[8] h-6 w-6 animate-spin rounded-full border-2 border-blushDark/30 border-t-blushDark" />
+      )}
 
       <BalloonLayer balloons={balloons} colors={active.balloons} visible={layer >= 2} />
 

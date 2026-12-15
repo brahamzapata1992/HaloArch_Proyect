@@ -18,6 +18,7 @@ export default function Footer() {
         </div>
         <div className="md:border-l md:border-black/10 md:pl-8">
           <p className="text-xs font-semibold tracking-[.14em]">{f.help}</p>
+          <p className="mt-2 text-sm text-ink/70"><a href={`tel:+${WHATSAPP}`}>+1 470 383 1727</a></p>
           <a
             href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(f.waMsg)}`}
             target="_blank"

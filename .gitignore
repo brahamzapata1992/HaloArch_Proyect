@@ -6,5 +6,6 @@ dist/
 
 # Amplify
 .amplify/
+server/page.generated.mjs
 amplify.local.json
 .secrets/

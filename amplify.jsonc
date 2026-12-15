@@ -5,7 +5,7 @@
   "deploy": {
     "install": "npm ci",
     // Builds the site, then packages it with the small server in server/ (served under /api).
-    "build": "npx adapter-nodejs build --entrypoint server/index.mjs --route /api --static-dir dist",
+    "build": "npx adapter-nodejs build --entrypoint server/index.mjs --route /api --route /custom-design --route /profile --route /my-designs --route /admin --static-dir dist",
     "output_directory": ".amplify"
   },
   // React Router handles the routes in the browser.

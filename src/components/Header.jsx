@@ -19,7 +19,7 @@ export default function Header() {
   const waHref = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(h.waMsg)}`
 
   return (
-    <header className="sticky top-0 z-50 border-b border-black/5 bg-cream/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-black/5 bg-cream">
       <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
         <Link to="/" className="flex min-w-0 items-center gap-3" onClick={() => setOpen(false)}>
           <img src="/assets/logo-custom.png" alt="Halo Arch Co." className="h-[58px] w-auto object-contain sm:h-[70px]" />
